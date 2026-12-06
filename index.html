@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리 노래방</title>
+<style>
+  :root{
+    --pink:#ff5f8d; --pink-soft:#ffe3ec; --mint:#3ad0b5; --mint-soft:#dcfaf3;
+    --sun:#ffc73d; --sky:#5aa9ff; --ink:#26263a; --gray:#8b8ba0; --line:#ececf4;
+    --bg:#fffdfb;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--ink);
+    font-family:"Jua","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    -webkit-text-size-adjust:100%;}
+  body{min-height:100dvh; display:flex; justify-content:center;}
+  #app{width:100%; max-width:520px; padding:18px 18px calc(24px + env(safe-area-inset-bottom));}
+  .screen{display:none; animation:fade .25s ease;}
+  .screen.on{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+
+  h1{font-size:34px; margin:10px 0 4px; letter-spacing:-1px; text-align:center;}
+  h2{font-size:24px; margin:0 0 12px;}
+  .sub{text-align:center; color:var(--gray); font-size:15px; margin-bottom:18px;}
+  .label{font-size:15px; color:var(--gray); margin:18px 0 8px;}
+
+  button{font-family:inherit; border:0; cursor:pointer; color:var(--ink);}
+  .big{display:block; width:100%; min-height:74px; border-radius:24px; font-size:24px;
+    background:var(--pink); color:#fff; box-shadow:0 6px 0 #d94a72; transition:transform .06s, box-shadow .06s;}
+  .big:active{transform:translateY(4px); box-shadow:0 2px 0 #d94a72;}
+  .big.mint{background:var(--mint); box-shadow:0 6px 0 #2aa892;}
+  .big.mint:active{box-shadow:0 2px 0 #2aa892;}
+  .big:disabled{background:#d9d9e6; box-shadow:0 6px 0 #bdbdd0; color:#fff;}
+
+  .chips{display:flex; gap:10px; flex-wrap:wrap;}
+  .chip{flex:1 1 0; min-width:140px; min-height:60px; border-radius:20px; background:#fff;
+    border:3px solid var(--line); font-size:19px; padding:6px 10px;}
+  .chip.on{border-color:var(--pink); background:var(--pink-soft);}
+  a.chip{display:flex; align-items:center; justify-content:center; text-align:center;
+    text-decoration:none; color:var(--ink); font-size:18px;}
+
+  .player{display:flex; align-items:center; gap:8px; background:#fff; border:3px solid var(--line);
+    border-radius:20px; padding:8px; margin-bottom:10px;}
+  .player .av{width:52px; height:52px; min-width:52px; border-radius:16px; background:var(--mint-soft);
+    font-size:30px; line-height:1; display:grid; place-items:center;}
+  .player input{flex:1; min-width:0; border:0; background:transparent; font-family:inherit;
+    font-size:20px; padding:8px; color:var(--ink);}
+  .player input:focus{outline:none;}
+  .player .team{min-width:56px; height:44px; border-radius:14px; font-size:17px; background:var(--sun); color:#fff;}
+  .player .team.b{background:var(--sky);}
+  .player .del{width:40px; height:44px; border-radius:14px; background:#f4f4f9; color:var(--gray); font-size:20px;}
+  .add{width:100%; min-height:56px; border-radius:18px; background:#fff; border:3px dashed var(--line);
+    font-size:18px; color:var(--gray);}
+
+  .songbtn{display:block; width:100%; min-height:62px; border-radius:18px; background:#fff;
+    border:3px solid var(--line); font-size:19px; margin-bottom:10px; text-align:left; padding:8px 16px;}
+  .songbtn:active{background:#f6f6fb;}
+  .songbtn small{display:block; font-size:13px; color:var(--gray); margin-top:2px;}
+
+  .row{display:flex; gap:10px;}
+  .row > *{flex:1;}
+  input[type=text], textarea{width:100%; font-family:inherit; font-size:18px; color:var(--ink);
+    border:3px solid var(--line); border-radius:18px; padding:14px; background:#fff;}
+  input[type=text]:focus, textarea:focus{outline:none; border-color:var(--mint);}
+  textarea{min-height:110px; resize:vertical; line-height:1.5;}
+
+  .turn{text-align:center; font-size:26px; margin:4px 0 10px;}
+  .time{text-align:center; font-size:76px; line-height:1; letter-spacing:-2px; margin:6px 0 12px; color:var(--pink);}
+  .meter{height:26px; border-radius:13px; background:var(--line); overflow:hidden; margin:0 0 10px;}
+  .meter > i{display:block; height:100%; width:0%; border-radius:13px;
+    background:linear-gradient(90deg,var(--mint),var(--sun),var(--pink)); transition:width .1s linear;}
+  .cheer{text-align:center; font-size:20px; min-height:28px; color:var(--gray); margin-bottom:8px;}
+
+  .media{width:100%; border-radius:18px; overflow:hidden; background:#000; margin-bottom:10px; display:none;}
+  .media iframe, .media video{display:block; width:100%; aspect-ratio:16/9; border:0;}
+  .media.on{display:block;}
+
+  .lyrics{background:#fff; border-radius:18px; border:3px solid var(--line); padding:14px 16px;
+    font-size:20px; line-height:1.6; white-space:pre-wrap; max-height:26vh; overflow:auto;}
+  .lyrics:empty::before{content:"가사를 붙여넣으면 여기에 보여요"; color:var(--gray); font-size:16px;}
+
+  .score{text-align:center; font-size:88px; line-height:1; color:var(--pink); letter-spacing:-3px; margin:6px 0 0;}
+  .score span{font-size:30px; color:var(--gray); letter-spacing:0;}
+  .stars{text-align:center; font-size:34px; letter-spacing:4px; margin:8px 0 0;}
+  .praise{text-align:center; font-size:22px; margin:10px 0 0;}
+  .who{text-align:center; font-size:18px; color:var(--gray); margin-bottom:6px;}
+  .zzan{text-align:center; font-size:44px; margin:8px 0 0; animation:pop .45s ease;}
+  @keyframes pop{0%{transform:scale(.5); opacity:0} 70%{transform:scale(1.15)} 100%{transform:scale(1)}}
+
+  .resultbox{background:#fff; border-radius:24px; border:3px solid var(--line); padding:20px 16px; margin-bottom:16px;}
+  table{width:100%; border-collapse:collapse; font-size:19px;}
+  td{padding:10px 4px; border-bottom:2px solid var(--line);}
+  td.r{text-align:right; font-weight:bold;}
+  tr:last-child td{border-bottom:0;}
+  .winner{text-align:center; font-size:28px; margin:6px 0 14px; line-height:1.35;}
+  .crown{font-size:40px; display:block;}
+
+  .confetti{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50;}
+  .confetti i{position:absolute; top:-20px; width:10px; height:16px; border-radius:3px; animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg); opacity:.9}}
+
+  .note{font-size:14px; color:var(--gray); line-height:1.55; margin-top:10px;}
+  .back{background:transparent; color:var(--gray); font-size:16px; padding:8px 0; margin-bottom:4px;}
+  .toast{position:fixed; left:50%; bottom:30px; transform:translateX(-50%); background:#26263a; color:#fff;
+    padding:12px 20px; border-radius:999px; font-size:16px; opacity:0; transition:opacity .25s; z-index:60;}
+  .toast.on{opacity:1;}
+  .copytxt{width:100%; min-height:90px; margin-top:10px; font-size:15px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 1. 설정 -->
+  <section id="s-setup" class="screen on">
+    <h1>노래방 🎤</h1>
+    <p class="sub">부르고, 점수 받고, 이겨 보자!</p>
+
+    <div class="label">어떻게 할까요?</div>
+    <div class="chips">
+      <button class="chip on" data-mode="solo">혼자·개인전</button>
+      <button class="chip" data-mode="team">팀 대결</button>
+    </div>
+
+    <div class="label">누가 부를까요? (최대 4명)</div>
+    <div id="players"></div>
+    <button class="add" id="addPlayer">+ 참가자 추가</button>
+
+    <div class="label">한 사람이 부르는 시간</div>
+    <div class="chips">
+      <button class="chip" data-dur="30">30초</button>
+      <button class="chip on" data-dur="60">60초</button>
+      <button class="chip" data-dur="120">2분</button>
+    </div>
+
+    <div style="height:22px"></div>
+    <button class="big" id="toSong">노래 시작!</button>
+    <p class="note">시작을 누르면 마이크를 허락해 달라고 물어봐요. 이어폰을 쓰면 점수가 더 정확해요.</p>
+    <div style="height:10px"></div>
+    <button class="chip" id="copyFileUrl" style="width:100%;min-height:54px">크롬 주소 복사</button>
+    <div id="fileUrlWrap"></div>
+  </section>
+
+  <!-- 2. 곡 고르기 -->
+  <section id="s-song" class="screen">
+    <button class="back" id="backSetup">← 처음으로</button>
+    <h2 id="songTurn">곡을 골라 주세요</h2>
+    <p class="sub" id="songHint">부를 노래를 고르면 바로 시작해요</p>
+
+    <div class="label">노래 제목으로 찾기</div>
+    <div class="row">
+      <input type="text" id="songName" placeholder="노래 제목" style="flex:2;min-width:0">
+      <a class="chip" id="searchYT" href="https://www.youtube.com/results?search_query=%5BTJ%EB%85%B8%EB%9E%98%EB%B0%A9%5D" rel="noopener" style="flex:1;min-width:86px">유튜브</a>
+      <button class="chip" id="copySearch" style="flex:1;min-width:96px">링크 복사</button>
+    </div>
+    <div id="copyUrlWrap"></div>
+
+    <div class="label">유튜브 링크 붙여넣기</div>
+    <input type="text" id="ytUrl" inputmode="url" placeholder="https://www.youtube.com/watch?v=...">
+    <div style="height:10px"></div>
+    <div class="row">
+      <button class="chip" id="pasteUrl">붙여넣기</button>
+      <button class="chip" id="useUrl">이 링크로 부르기</button>
+    </div>
+
+    <div id="recentSongs"></div>
+
+    <div class="media" id="preview"></div>
+
+    <div style="height:16px"></div>
+    <button class="big mint" id="startSing" disabled>노래 부르기 시작!</button>
+    <p class="note">TJ 노래방 영상 주소만 넣으면 돼요. 노래는 앱에 담겨 있지 않아요.</p>
+    <div style="height:10px"></div>
+    <button class="chip" id="copyFileUrl2" style="width:100%;min-height:54px">크롬 주소 복사</button>
+    <div id="fileUrlWrap2"></div>
+  </section>
+
+  <!-- 3. 노래 부르기 -->
+  <section id="s-sing" class="screen">
+    <div class="turn" id="singWho">○○ 차례</div>
+    <div class="time" id="singTime">60</div>
+    <div class="meter"><i id="singMeter"></i></div>
+    <div class="cheer" id="singCheer">크게 불러 봐요!</div>
+
+    <div class="media" id="media"></div>
+
+    <div style="height:14px"></div>
+    <button class="chip" id="stopEarly" style="width:100%;min-height:52px">그만하기</button>
+  </section>
+
+  <!-- 4. 한 사람 결과 -->
+  <section id="s-result" class="screen">
+    <div class="zzan">짜잔! ✨</div>
+    <div class="who" id="resWho"></div>
+    <div class="score" id="resScore">0<span>점</span></div>
+    <div class="stars" id="resStars"></div>
+    <div class="praise" id="resPraise"></div>
+
+    <div style="height:22px"></div>
+    <button class="big" id="nextPlayer">다음 사람!</button>
+    <div style="height:10px"></div>
+    <button class="chip" id="copyScore" style="width:100%;min-height:56px">점수 복사</button>
+    <div id="copyWrap"></div>
+  </section>
+
+  <!-- 5. 최종 결과 -->
+  <section id="s-final" class="screen">
+    <div class="winner" id="finalWinner"></div>
+    <div class="resultbox">
+      <table id="finalTable"></table>
+    </div>
+    <button class="big mint" id="again">한 번 더 대결하기</button>
+    <div style="height:10px"></div>
+    <button class="chip" id="copyFinal" style="width:100%;min-height:56px">결과 복사</button>
+    <div id="copyWrap2"></div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   여기에 TJ 노래방 링크를 넣어 두면 곡 버튼으로 나옵니다.
+   { title: "노래 제목", url: "https://www.youtube.com/watch?v=영상ID" },
+   ============================================================ */
+const EMOJIS = ["🐰","🐻","🐱","🦊","🐼","🐨","🐯","🦁"];
+const KEY = "karaoke-v1";
+
+const S = {
+  mode: "solo",
+  duration: 60,
+  players: [{ id: 1, emoji: 0, name: "", team: 0 }],
+  turn: 0,
+  order: [],
+  results: {},
+  files: [],       // {id, title, url}
+  lyrics: {},      // songKey -> text
+  recent: [],      // {title, id}
+  nextId: 2
+};
+
+/* ---------- 작은 도구 ---------- */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+let tapCtx = null;
+function beep(freq, dur, vol) {
+  try {
+    tapCtx = tapCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = tapCtx.createOscillator(), g = tapCtx.createGain();
+    o.type = "sine"; o.frequency.value = freq || 660;
+    g.gain.value = vol || 0.05;
+    o.connect(g); g.connect(tapCtx.destination);
+    o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, tapCtx.currentTime + (dur || 0.12));
+    o.stop(tapCtx.currentTime + (dur || 0.12) + 0.02);
+  } catch (e) {}
+}
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 2200);
+}
+function show(id) {
+  $$(".screen").forEach((s) => s.classList.remove("on"));
+  const el = document.getElementById(id);
+  if (el) el.classList.add("on");
+  window.scrollTo(0, 0);
+}
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({
+      mode: S.mode, duration: S.duration, nextId: S.nextId,
+      players: S.players.map((p) => ({ id: p.id, emoji: p.emoji, name: p.name, team: p.team })),
+      recent: S.recent || [],
+      order: S.order, turn: S.turn, results: S.results
+    }));
+  } catch (e) {}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d && Array.isArray(d.players) && d.players.length) {
+      S.mode = d.mode === "team" ? "team" : "solo";
+      S.duration = [30, 60, 120].includes(d.duration) ? d.duration : 60;
+      S.players = d.players.slice(0, 4).map((p) => ({
+        id: p.id, emoji: p.emoji | 0, name: p.name || "", team: p.team ? 1 : 0
+      }));
+      S.nextId = d.nextId || (S.players.reduce((m, p) => Math.max(m, p.id), 0) + 1);
+      if (Array.isArray(d.recent)) S.recent = d.recent.slice(0, 8);
+      if (Array.isArray(d.order)) S.order = d.order;
+      if (typeof d.turn === "number") S.turn = d.turn;
+      if (d.results && typeof d.results === "object") S.results = d.results;
+    }
+  } catch (e) {}
+}
+function playerName(p, idx) {
+  const n = (p.name || "").trim();
+  return n || (idx + 1) + "번";
+}
+
+/* ---------- 설정 화면 ---------- */
+function renderPlayers() {
+  const box = $("#players");
+  box.innerHTML = "";
+  S.players.forEach((p, i) => {
+    const row = document.createElement("div");
+    row.className = "player";
+
+    const av = document.createElement("button");
+    av.className = "av";
+    av.textContent = EMOJIS[p.emoji % EMOJIS.length];
+    av.onclick = () => { beep(760, .08); p.emoji = (p.emoji + 1) % EMOJIS.length; renderPlayers(); save(); };
+
+    const inp = document.createElement("input");
+    inp.value = p.name;
+    inp.maxLength = 8;
+    inp.placeholder = (i + 1) + "번";
+    inp.oninput = () => { p.name = inp.value; save(); };
+
+    row.appendChild(av);
+    row.appendChild(inp);
+
+    if (S.mode === "team") {
+      const tb = document.createElement("button");
+      tb.className = "team" + (p.team ? " b" : "");
+      tb.textContent = p.team ? "B팀" : "A팀";
+      tb.onclick = () => { beep(520, .08); p.team = p.team ? 0 : 1; renderPlayers(); save(); };
+      row.appendChild(tb);
+    }
+
+    if (S.players.length > 1) {
+      const del = document.createElement("button");
+      del.className = "del";
+      del.textContent = "×";
+      del.onclick = () => { beep(300, .08); S.players = S.players.filter((x) => x.id !== p.id); renderPlayers(); save(); };
+      row.appendChild(del);
+    }
+    box.appendChild(row);
+  });
+  $$(".chip[data-mode]").forEach((c) => c.classList.toggle("on", c.dataset.mode === S.mode));
+  $$(".chip[data-dur]").forEach((c) => c.classList.toggle("on", Number(c.dataset.dur) === S.duration));
+  $("#toSong").disabled = false;
+}
+
+$$(".chip[data-mode]").forEach((c) => {
+  c.onclick = () => { beep(700, .07); S.mode = c.dataset.mode; renderPlayers(); save(); };
+});
+$$(".chip[data-dur]").forEach((c) => {
+  c.onclick = () => { beep(700, .07); S.duration = Number(c.dataset.dur); renderPlayers(); save(); };
+});
+$("#addPlayer").onclick = () => {
+  if (S.players.length >= 4) { toast("4명까지만 함께할 수 있어요"); return; }
+  beep(880, .1);
+  S.players.push({ id: S.nextId++, emoji: S.players.length % EMOJIS.length, name: "", team: S.players.length % 2 });
+  renderPlayers(); save();
+};
+
+/* ---------- 순서 ---------- */
+function buildOrder() {
+  if (S.mode === "team") {
+    const a = S.players.filter((p) => p.team === 0);
+    const b = S.players.filter((p) => p.team === 1);
+    const out = [];
+    let i = 0, j = 0;
+    while (i < a.length || j < b.length) {
+      if (i < a.length) out.push(a[i++].id);
+      if (j < b.length) out.push(b[j++].id);
+    }
+    return out;
+  }
+  return S.players.map((p) => p.id);
+}
+function currentPlayer() {
+  const id = S.order[S.turn];
+  const idx = S.players.findIndex((p) => p.id === id);
+  return idx >= 0 ? { p: S.players[idx], idx } : null;
+}
+
+$("#toSong").onclick = () => {
+  if (!S.players.length) { toast("참가자를 한 명 넣어 주세요"); return; }
+  if (S.mode === "team") {
+    const a = S.players.filter((p) => p.team === 0).length;
+    const b = S.players.filter((p) => p.team === 1).length;
+    if (!a || !b) { toast("두 팀에 한 명씩은 있어야 해요"); return; }
+  }
+  beep(880, .12);
+  S.order = buildOrder();
+  S.turn = 0;
+  S.results = {};
+  save();
+  renderSongScreen();
+  show("s-song");
+};
+
+/* ---------- 곡 고르기 ---------- */
+let chosen = null; // {key, title, type:'yt'|'file'|'basic', url|ytId|objUrl}
+
+function renderSongScreen() {
+  const cur = currentPlayer();
+  if (!cur) { show("s-setup"); return; }
+  const nm = playerName(cur.p, cur.idx);
+  $("#songTurn").textContent = nm + " 차례예요 🎶";
+  $("#songHint").textContent = S.turn + 1 + "번째 / 모두 " + S.order.length + "명";
+
+  chosen = null;
+  $("#startSing").disabled = true;
+  $("#ytUrl").value = "";
+  $("#songName").value = "";
+  $("#copyUrlWrap").innerHTML = "";
+  renderRecent();
+  $("#media").innerHTML = "";
+  $("#media").classList.remove("on");
+  $("#preview").innerHTML = "";
+  $("#preview").classList.remove("on");
+  stopMedia();
+}
+
+function renderRecent() {
+  const rc = $("#recentSongs");
+  rc.innerHTML = "";
+  if (!S.recent || !S.recent.length) return;
+  const lbl = document.createElement("div");
+  lbl.className = "label";
+  lbl.textContent = "최근에 부른 곡";
+  rc.appendChild(lbl);
+  S.recent.forEach((r) => {
+    const b = document.createElement("button");
+    b.className = "songbtn";
+    b.innerHTML = "🔁 " + r.title + "<small>한 번 더 부르기</small>";
+    b.onclick = () => pickYt(r.id, r.title);
+    rc.appendChild(b);
+  });
+}
+
+
+function pickYt(url, title) {
+  const id = ytId(url);
+  if (!id) { toast("유튜브 주소를 다시 확인해 주세요"); return; }
+  beep(880, .1);
+  chosen = { key: "yt:" + id, title: title || "유튜브 노래", type: "yt", ytId: id };
+  showPreview(id);
+  $("#startSing").disabled = false;
+  $("#startSing").textContent = "「" + chosen.title + "」 부르기!";
+}
+function showPreview(id) {
+  const box = $("#preview");
+  box.innerHTML = "";
+  if (!id) { box.classList.remove("on"); return; }
+  const f = document.createElement("iframe");
+  f.src = "https://www.youtube.com/embed/" + id + "?rel=0&playsinline=1";
+  f.allow = "encrypted-media; picture-in-picture";
+  f.allowFullscreen = true;
+  box.appendChild(f);
+  box.classList.add("on");
+}
+function ytId(url) {
+  if (!url) return "";
+  const m = String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : (/^[A-Za-z0-9_-]{8,}$/.test(url.trim()) ? url.trim() : "");
+}
+$("#useUrl").onclick = () => {
+  const raw = $("#ytUrl").value.trim();
+  const id = ytId(raw);
+  if (!id) { toast("유튜브 주소를 다시 확인해 주세요"); return; }
+  const title = ($("#songName").value || "").trim() || "유튜브 노래";
+  pickYt(id, title);
+  addRecent(title, id);
+};
+$("#pasteUrl").onclick = async () => {
+  beep(700, .08);
+  try {
+    const t = await navigator.clipboard.readText();
+    if (t) { $("#ytUrl").value = t.trim(); toast("붙여넣었어요"); }
+    else toast("복사해 둔 링크가 없어요");
+  } catch (e) { toast("칸을 길게 눌러 직접 붙여넣어 주세요"); }
+};
+$("#songName").addEventListener("input", () => {
+  $("#searchYT").href = tjUrl($("#songName").value);
+});
+$("#searchYT").addEventListener("click", () => { beep(700, .08); });
+function tjUrl(title) {
+  const q = (title || "").trim() || "인기곡";
+  return "https://www.youtube.com/results?search_query=" + encodeURIComponent("[TJ노래방] " + q);
+}
+$("#copySearch").onclick = () => {
+  beep(800, .08);
+  copyText(tjUrl($("#songName").value), "copyUrlWrap", "검색 주소를 복사했어요");
+};
+function fileUrl() {
+  if (location.protocol === "file:") return location.href.split("?")[0].split("#")[0];
+  return "file:///sdcard/Download/karaoke.html";
+}
+$("#copyFileUrl").onclick = () => { beep(800, .08); copyText(fileUrl(), "fileUrlWrap", "크롬 주소를 복사했어요"); };
+$("#copyFileUrl2").onclick = () => { beep(800, .08); copyText(fileUrl(), "fileUrlWrap2", "크롬 주소를 복사했어요"); };
+function copyText(text, wrapId, okMsg) {
+  const wrap = document.getElementById(wrapId);
+  wrap.innerHTML = "";
+  const showBox = () => {
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.value = text;
+    inp.readOnly = true;
+    inp.style.marginTop = "10px";
+    wrap.appendChild(inp);
+    try { inp.focus(); inp.select(); } catch (e) {}
+    toast("아래 주소를 길게 눌러 복사해 주세요");
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast(okMsg)).catch(showBox);
+    } else { showBox(); }
+  } catch (e) { showBox(); }
+}
+function addRecent(title, id) {
+  S.recent = (S.recent || []).filter((r) => r.id !== id);
+  S.recent.unshift({ title: title, id: id });
+  S.recent = S.recent.slice(0, 8);
+  save();
+}
+$("#backSetup").onclick = () => { stopMic(); stopMedia(); show("s-setup"); };
+
+/* ---------- 노래 부르기 ---------- */
+let audioCtx = null, analyser = null, micStream = null, timerId = null, samplingId = null;
+let samples = [], endAt = 0, singing = false, mediaEl = null;
+
+function stopMedia() {
+  if (mediaEl) {
+    try { mediaEl.pause(); } catch (e) {}
+    mediaEl = null;
+  }
+  $("#media").innerHTML = "";
+  $("#media").classList.remove("on");
+}
+function stopMic() {
+  if (samplingId) { clearInterval(samplingId); samplingId = null; }
+  if (micStream) {
+    micStream.getTracks().forEach((t) => t.stop());
+    micStream = null;
+  }
+}
+
+$("#startSing").onclick = async () => {
+  if (!chosen) return;
+  const cur = currentPlayer();
+  if (!cur) return;
+  beep(990, .14);
+
+  $("#singWho").textContent = playerName(cur.p, cur.idx) + " 차례 🎤";
+  $("#singMeter").style.width = "0%";
+  $("#singCheer").textContent = "크게 불러 봐요!";
+  show("s-sing");
+
+  await startMedia();
+
+  const ok = await startMic();
+  if (!ok) {
+    $("#singCheer").textContent = "마이크를 허락하면 점수가 나와요";
+    toast("마이크를 허락해 주세요");
+  }
+
+  samples = [];
+  singing = true;
+  endAt = Date.now() + S.duration * 1000;
+  tick();
+  timerId = setInterval(tick, 100);
+};
+
+async function startMedia() {
+  const box = $("#media");
+  box.innerHTML = "";
+  box.classList.add("on");
+  if (chosen.type === "yt") {
+    const f = document.createElement("iframe");
+    f.src = "https://www.youtube.com/embed/" + chosen.ytId + "?autoplay=1&rel=0&playsinline=1";
+    f.allow = "autoplay; encrypted-media; picture-in-picture";
+    f.allowFullscreen = true;
+    box.appendChild(f);
+  } else if (chosen.type === "file") {
+    const a = new Audio(chosen.objUrl);
+    a.loop = false;
+    mediaEl = a;
+    try { await a.play(); } catch (e) { toast("소리를 재생하려면 한 번 더 눌러 주세요"); }
+    box.classList.remove("on");
+  } else {
+    box.classList.remove("on");
+  }
+}
+
+async function startMic() {
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    });
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") await audioCtx.resume();
+    const src = audioCtx.createMediaStreamSource(micStream);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 2048;
+    src.connect(analyser);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+let lastSec = -1;
+function tick() {
+  const left = Math.max(0, endAt - Date.now());
+  const sec = Math.ceil(left / 1000);
+  $("#singTime").textContent = sec;
+  if (sec !== lastSec) {
+    lastSec = sec;
+    if (sec > 0 && sec <= 5) beep(760, .09, 0.05);
+  }
+  if (left <= 0) { finishSinging(); return; }
+}
+
+function sampleOnce() {
+  if (!analyser || !audioCtx) return;
+  const buf = new Float32Array(analyser.fftSize);
+  analyser.getFloatTimeDomainData(buf);
+  let sum = 0;
+  for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+  const rms = Math.sqrt(sum / buf.length);
+  const pitch = autoCorrelate(buf, audioCtx.sampleRate);
+  samples.push({ rms: rms, pitch: pitch });
+
+  const pct = Math.min(100, Math.round(rms * 900));
+  $("#singMeter").style.width = pct + "%";
+  $("#singCheer").textContent =
+    rms < 0.012 ? "더 크게!" :
+    rms < 0.03 ? "잘하고 있어요" :
+    rms < 0.25 ? "목소리 좋아요!" : "우와, 시원해요!";
+}
+
+function autoCorrelate(buf, sampleRate) {
+  const SIZE = buf.length;
+  let rms = 0;
+  for (let i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / SIZE);
+  if (rms < 0.01) return -1;
+  let r1 = 0, r2 = SIZE - 1;
+  const thres = 0.2;
+  for (let i = 0; i < SIZE / 2; i++) if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+  for (let i = 1; i < SIZE / 2; i++) if (Math.abs(buf[SIZE - i]) < thres) { r2 = SIZE - i; break; }
+  const b = buf.slice(r1, r2);
+  const n = b.length;
+  if (n < 32) return -1;
+  const c = new Float32Array(n).fill(0);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n - i; j++) c[i] += b[j] * b[j + i];
+  let d = 0;
+  while (d < n - 1 && c[d] > c[d + 1]) d++;
+  let maxval = -1, maxpos = -1;
+  for (let i = d; i < n; i++) if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
+  let T0 = maxpos;
+  const x1 = c[T0 - 1] || 0, x2 = c[T0], x3 = c[T0 + 1] || 0;
+  const a = (x1 + x3 - 2 * x2) / 2, bb = (x3 - x1) / 2;
+  if (a) T0 = T0 - bb / (2 * a);
+  const f = sampleRate / T0;
+  if (f < 70 || f > 1200) return -1;
+  return f;
+}
+
+$("#stopEarly").onclick = () => { beep(420, .1); finishSinging(); };
+
+function finishSinging() {
+  if (!singing) return;
+  singing = false;
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  if (samplingId) { clearInterval(samplingId); samplingId = null; }
+  stopMic();
+  stopMedia();
+
+  const score = calcScore(samples, S.duration);
+  const cur = currentPlayer();
+  const key = String(S.order[S.turn]);
+  S.results[key] = { score: score, name: playerName(cur.p, cur.idx), emoji: EMOJIS[cur.p.emoji % EMOJIS.length], team: cur.p.team };
+
+  beep(880, .12); setTimeout(() => beep(1180, .16), 140);
+  showResult(score);
+}
+
+function calcScore(arr, seconds) {
+  const total = Math.max(1, arr.length);
+  const voiced = arr.filter((s) => s.rms > 0.015);
+  const vr = Math.min(1, voiced.length / total);
+  const good = voiced.filter((s) => s.rms >= 0.02 && s.rms <= 0.4).length / total;
+  const ps = voiced.map((s) => s.pitch).filter((f) => f > 0)
+    .map((f) => 12 * Math.log2(f / 220));
+  let variety = 0;
+  if (ps.length > 3) {
+    const mean = ps.reduce((a, b) => a + b, 0) / ps.length;
+    const sd = Math.sqrt(ps.reduce((a, b) => a + (b - mean) * (b - mean), 0) / ps.length);
+    variety = Math.min(1, sd / 4);
+  }
+  let base = 30 + 35 * Math.min(1, vr * 1.25) + 20 * Math.min(1, good * 1.6) + 15 * variety;
+  // 너무 낮으면 조금 올려 주기 (아이들이 속상하지 않게)
+  if (base < 70) base = 70 + (base - 70) * 0.55;
+  base += (Math.random() * 8 - 4);
+  return Math.max(62, Math.min(100, Math.round(base)));
+}
+function starsFor(score) {
+  if (score >= 95) return 5;
+  if (score >= 85) return 4;
+  if (score >= 75) return 3;
+  if (score >= 68) return 2;
+  return 1;
+}
+function praiseFor(score) {
+  if (score >= 90) return "가수 같아요! 🌟";
+  if (score >= 80) return "박자가 살아 있어요! 🎵";
+  if (score >= 70) return "목소리가 좋아요! 😊";
+  return "한 번만 더 불러 볼까요? 💪";
+}
+
+function showResult(score) {
+  const cur = currentPlayer();
+  const nm = playerName(cur.p, cur.idx);
+  $("#resWho").textContent = EMOJIS[cur.p.emoji % EMOJIS.length] + " " + nm;
+  $("#resScore").innerHTML = score + "<span>점</span>";
+  const st = starsFor(score);
+  $("#resStars").textContent = "⭐".repeat(st);
+  $("#resPraise").textContent = praiseFor(score);
+  $("#copyWrap").innerHTML = "";
+  const last = S.turn >= S.order.length - 1;
+  $("#nextPlayer").textContent = last ? "최종 결과 보기 🏆" : "다음 사람!";
+  $("#nextPlayer").classList.toggle("mint", last);
+  show("s-result");
+}
+
+$("#nextPlayer").onclick = () => {
+  beep(740, .1);
+  S.turn++;
+  save();
+  if (S.turn >= S.order.length) { showFinal(); }
+  else { renderSongScreen(); show("s-song"); }
+};
+
+$("#copyScore").onclick = () => {
+  const cur = currentPlayer();
+  const r = S.results[String(S.order[S.turn])] || {};
+  const txt = "나는 우리 노래방에서 " + (r.score || 0) + "점 받았어! 너는 몇 점이야?";
+  doCopy(txt, $("#copyWrap"));
+};
+
+/* ---------- 최종 결과 ---------- */
+function showFinal() {
+  const rows = S.order.map((id) => S.results[String(id)] || { name: "?", score: 0, team: 0, emoji: "🎤" });
+  const list = rows.slice().sort((a, b) => b.score - a.score);
+
+  let title = "";
+  if (S.mode === "team") {
+    const a = rows.filter((r) => r.team === 0), b = rows.filter((r) => r.team === 1);
+    const avg = (x) => x.length ? Math.round(x.reduce((s, r) => s + r.score, 0) / x.length) : 0;
+    const sa = avg(a), sb = avg(b);
+    title = sa === sb
+      ? "오늘은 A팀과 B팀이 같이 이겼습니다! 🏆"
+      : "오늘은 " + (sa > sb ? "A팀" : "B팀") + "이 이겼습니다! 🏆<span class='crown'>👑</span>";
+  } else {
+    const top = list.filter((r) => r.score === list[0].score);
+    title = top.length > 1
+      ? "오늘은 " + top.map((r) => r.emoji + " " + r.name).join(", ") + "가 같이 이겼습니다! 🏆"
+      : "오늘은 " + list[0].emoji + " " + list[0].name + "이 이겼습니다! 🏆<span class='crown'>👑</span>";
+  }
+  $("#finalWinner").innerHTML = title;
+
+  let html = "";
+  if (S.mode === "team") {
+    [0, 1].forEach((tm) => {
+      const arr = rows.filter((r) => r.team === tm);
+      if (!arr.length) return;
+      const avg = Math.round(arr.reduce((s, r) => s + r.score, 0) / arr.length);
+      html += "<tr><td><b>" + (tm ? "B팀" : "A팀") + "</b></td><td class='r'>" + avg + "점</td></tr>";
+      arr.forEach((r) => {
+        html += "<tr><td style='color:#8b8ba0;font-size:16px'>" + r.emoji + " " + r.name + "</td><td class='r' style='color:#8b8ba0;font-weight:400;font-size:16px'>" + r.score + "</td></tr>";
+      });
+    });
+  } else {
+    list.forEach((r, i) => {
+      html += "<tr><td>" + (i + 1) + "위 " + r.emoji + " " + r.name + "</td><td class='r'>" + r.score + "점</td></tr>";
+    });
+  }
+  $("#finalTable").innerHTML = html;
+
+  show("s-final");
+  applause();
+  confetti();
+}
+
+$("#again").onclick = () => {
+  beep(880, .1);
+  S.results = {};
+  S.turn = 0;
+  S.order = buildOrder();
+  renderSongScreen();
+  show("s-song");
+};
+
+$("#copyFinal").onclick = () => {
+  const rows = S.order.map((id) => S.results[String(id)] || null).filter(Boolean);
+  const list = rows.slice().sort((a, b) => b.score - a.score);
+  const txt = "오늘 노래방 대결! " + list.map((r) => r.name + " " + r.score + "점").join(", ") +
+    " → 오늘은 " + list[0].name + "이 이겼습니다 🏆";
+  doCopy(txt, $("#copyWrap2"));
+};
+
+function doCopy(txt, wrap) {
+  const done = () => toast("복사했어요!");
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(() => fallback(txt, wrap));
+    } else { fallback(txt, wrap); }
+  } catch (e) { fallback(txt, wrap); }
+  function fallback(t, w) {
+    w.innerHTML = "";
+    const ta = document.createElement("textarea");
+    ta.className = "copytxt"; ta.value = t; ta.readOnly = true;
+    w.appendChild(ta); ta.select();
+    toast("아래 글자를 길게 눌러 복사해 주세요");
+  }
+}
+
+/* ---------- 효과 ---------- */
+function applause() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    for (let i = 0; i < 26; i++) {
+      const t = ctx.currentTime + i * 0.085 + Math.random() * 0.02;
+      const len = 0.06;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * len), ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / d.length, 3);
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const bp = ctx.createBiquadFilter(); bp.type = "bandpass";
+      bp.frequency.value = 1100 + Math.random() * 900; bp.Q.value = 1.1;
+      const g = ctx.createGain(); g.gain.value = 0.35;
+      src.connect(bp); bp.connect(g); g.connect(ctx.destination); src.start(t);
+    }
+    setTimeout(() => { try { ctx.close(); } catch (e) {} }, 4200);
+  } catch (e) {}
+}
+function confetti() {
+  const box = document.createElement("div");
+  box.className = "confetti";
+  const colors = ["#ff5f8d", "#ffc73d", "#3ad0b5", "#5aa9ff", "#b48cff"];
+  for (let i = 0; i < 50; i++) {
+    const i2 = document.createElement("i");
+    i2.style.left = Math.random() * 100 + "vw";
+    i2.style.background = colors[i % colors.length];
+    i2.style.animationDuration = (1.8 + Math.random() * 1.6) + "s";
+    i2.style.animationDelay = (Math.random() * 0.8) + "s";
+    box.appendChild(i2);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 4200);
+}
+
+/* ---------- 시작 ---------- */
+load();
+renderPlayers();
+if (S.mode === "team" && !S.players.some((p) => p.team === 0)) S.players[0].team = 0;
+if (Array.isArray(S.order) && S.order.length && S.turn < S.order.length && S.players.length) {
+  renderSongScreen();
+  show("s-song");
+}
+setInterval(() => { if (singing) sampleOnce(); }, 100);
+window.addEventListener("beforeunload", () => { stopMic(); stopMedia(); });
+</script>
+</body>
+</html>
