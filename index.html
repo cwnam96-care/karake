@@ -493,6 +493,9 @@ function fileUrl() {
 }
 $("#copyFileUrl").onclick = () => { beep(800, .08); copyText(fileUrl(), "fileUrlWrap", "크롬 주소를 복사했어요"); };
 $("#copyFileUrl2").onclick = () => { beep(800, .08); copyText(fileUrl(), "fileUrlWrap2", "크롬 주소를 복사했어요"); };
+if (location.protocol !== "file:") {
+  ["#copyFileUrl", "#copyFileUrl2"].forEach((s) => { const el = $(s); if (el) el.style.display = "none"; });
+}
 function copyText(text, wrapId, okMsg) {
   const wrap = document.getElementById(wrapId);
   wrap.innerHTML = "";
