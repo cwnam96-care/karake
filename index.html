@@ -497,19 +497,21 @@ function pickYt(url, title) {
   if (!id) { toast("유튜브 주소를 다시 확인해 주세요"); return; }
   beep(880, .1);
   chosen = { key: "yt:" + id, title: title || "유튜브 노래", type: "yt", ytId: id };
-  showPreview(id);
+  showPreview(id, chosen.title);
   $("#startSing").disabled = false;
   $("#startSing").textContent = "「" + chosen.title + "」 부르기!";
 }
-function showPreview(id) {
+function showPreview(id, title) {
   const box = $("#preview");
   box.innerHTML = "";
   if (!id) { box.classList.remove("on"); return; }
-  const f = document.createElement("iframe");
-  f.src = "https://www.youtube.com/embed/" + id + "?rel=0&playsinline=1";
-  f.allow = "encrypted-media; picture-in-picture";
-  f.allowFullscreen = true;
-  box.appendChild(f);
+  const a = document.createElement("a");
+  a.href = "https://www.youtube.com/watch?v=" + id;
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.textContent = "▶ 유튜브에서 「" + (title || "이 곡") + "」 틀기";
+  a.style.cssText = "display:flex;align-items:center;justify-content:center;min-height:58px;border-radius:18px;background:#ff2d55;color:#fff;text-decoration:none;font-size:18px;margin-bottom:14px;";
+  box.appendChild(a);
   box.classList.add("on");
 }
 function ytId(url) {
@@ -609,7 +611,7 @@ $("#startSing").onclick = async () => {
 
   $("#singWho").textContent = playerName(cur.p, cur.idx) + " 차례 🎤";
   $("#singMeter").style.width = "0%";
-  $("#singCheer").textContent = "크게 불러 봐요!";
+  $("#singCheer").textContent = "유튜브에서 노래를 틀고, 크게 불러 봐요!";
   show("s-sing");
 
   await startMedia();
@@ -632,11 +634,8 @@ async function startMedia() {
   box.innerHTML = "";
   box.classList.add("on");
   if (chosen.type === "yt") {
-    const f = document.createElement("iframe");
-    f.src = "https://www.youtube.com/embed/" + chosen.ytId + "?autoplay=1&rel=0&playsinline=1";
-    f.allow = "autoplay; encrypted-media; picture-in-picture";
-    f.allowFullscreen = true;
-    box.appendChild(f);
+    box.innerHTML = "";
+    box.classList.remove("on");
   } else if (chosen.type === "file") {
     const a = new Audio(chosen.objUrl);
     a.loop = false;
