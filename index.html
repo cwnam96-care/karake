@@ -57,6 +57,12 @@
     border:3px solid var(--line); font-size:19px; margin-bottom:10px; text-align:left; padding:8px 16px;}
   .songbtn:active{background:#f6f6fb;}
   .songbtn small{display:block; font-size:13px; color:var(--gray); margin-top:2px;}
+  .songgrid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px;}
+  .songgrid .songbtn{margin:0; min-height:56px; font-size:16px; padding:8px 10px;
+    display:flex; align-items:center; justify-content:center; text-align:center;}
+  .songgrid .label{grid-column:1 / -1; margin:0 0 2px;}
+  .songgrid .gofull{grid-column:1 / -1; min-height:46px; font-size:15px; color:var(--gray);
+    background:transparent; border-style:dashed;}
 
   .row{display:flex; gap:10px;}
   .row > *{flex:1;}
@@ -155,6 +161,8 @@
       <li>여기 돌아와 링크 붙여넣고 <b>이 링크로 부르기</b></li>
     </ol>
 
+    <div id="tjSongs" class="songgrid"></div>
+
     <div class="label">노래 제목으로 찾기</div>
     <div class="row">
       <input type="text" id="songName" placeholder="노래 제목" style="flex:2;min-width:0">
@@ -232,6 +240,31 @@
    { title: "노래 제목", url: "https://www.youtube.com/watch?v=영상ID" },
    ============================================================ */
 const EMOJIS = ["🐰","🐻","🐱","🦊","🐼","🐨","🐯","🦁"];
+const TJ_SONGS = [
+  { title: "좋니", id: "GJEDpYI8JuU" },
+  { title: "All For You", id: "Zemyq7gRTCA" },
+  { title: "폰서트", id: "2UaChDjI7l4" },
+  { title: "다시 만난 세계", id: "KQUGe-LYXsw" },
+  { title: "첫사랑", id: "MNIqBaiar2w" },
+  { title: "모든 날, 모든 순간", id: "cp1-o4_H4qM" },
+  { title: "신호등", id: "4DANKXYStwI" },
+  { title: "Way Back Home", id: "Fo8-ZYmNUWo" },
+  { title: "오래된 노래", id: "E_ZoYKMirIU" },
+  { title: "아로하", id: "kKmG_rl1qZE" },
+  { title: "한숨", id: "m_1sBfKVouQ" },
+  { title: "If You", id: "iEUAZtYs-aI" },
+  { title: "좋은 날", id: "NbmtT4n2hyk" },
+  { title: "기다리다", id: "YWnn_VcQ1hk" },
+  { title: "걱정 말아요 그대", id: "AB-h6emH1Eg" },
+  { title: "LOVE DIVE", id: "Irto8j9ULZw" },
+  { title: "네모의 꿈", id: "-TlUobetYJQ" },
+  { title: "Beautiful", id: "OpCSmq7CqWw" },
+  { title: "STAY", id: "V9opF1vWYYs" },
+  { title: "ELEVEN", id: "7Rll1FOJ_yU" },
+  { title: "마지막처럼", id: "8FPKUhHyqvo" },
+  { title: "선물", id: "T2RwvoLaj1c" },
+  { title: "포장마차", id: "pk-vzf6Q8tA" }
+];
 const KEY = "karaoke-v1";
 
 const S = {
@@ -403,6 +436,23 @@ $("#toSong").onclick = () => {
 
 /* ---------- 곡 고르기 ---------- */
 let chosen = null; // {key, title, type:'yt'|'file'|'basic', url|ytId|objUrl}
+
+function renderTjList() {
+  const box = $("#tjSongs");
+  box.innerHTML = "";
+  if (!TJ_SONGS.length) return;
+  const lbl = document.createElement("div");
+  lbl.className = "label";
+  lbl.textContent = "TJ 인기곡 · 누르면 바로 나와요";
+  box.appendChild(lbl);
+  TJ_SONGS.forEach((s) => {
+    const b = document.createElement("button");
+    b.className = "songbtn";
+    b.textContent = s.title;
+    b.onclick = () => { pickYt(s.id, s.title); addRecent(s.title, s.id); };
+    box.appendChild(b);
+  });
+}
 
 function renderSongScreen() {
   const cur = currentPlayer();
@@ -870,6 +920,7 @@ function confetti() {
 /* ---------- 시작 ---------- */
 load();
 renderPlayers();
+renderTjList();
 if (S.mode === "team" && !S.players.some((p) => p.team === 0)) S.players[0].team = 0;
 if (Array.isArray(S.order) && S.order.length && S.turn < S.order.length && S.players.length) {
   renderSongScreen();
