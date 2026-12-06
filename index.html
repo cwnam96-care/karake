@@ -100,7 +100,9 @@
   .confetti i{position:absolute; top:-20px; width:10px; height:16px; border-radius:3px; animation:fall linear forwards;}
   @keyframes fall{to{transform:translateY(110vh) rotate(540deg); opacity:.9}}
 
-  .note{font-size:14px; color:var(--gray); line-height:1.55; margin-top:10px;}
+  .note{font-size:14px; color:var(--gray); line-height:1.55; margin-top:10px;}  .steps{margin:0 0 16px; padding:14px 14px 14px 34px; background:#fff; border:3px solid var(--line);
+    border-radius:18px; font-size:15px; line-height:1.75; color:#55556b;}
+  .steps b{color:var(--pink);}
   .back{background:transparent; color:var(--gray); font-size:16px; padding:8px 0; margin-bottom:4px;}
   .toast{position:fixed; left:50%; bottom:30px; transform:translateX(-50%); background:#26263a; color:#fff;
     padding:12px 20px; border-radius:999px; font-size:16px; opacity:0; transition:opacity .25s; z-index:60;}
@@ -146,6 +148,12 @@
     <button class="back" id="backSetup">← 처음으로</button>
     <h2 id="songTurn">곡을 골라 주세요</h2>
     <p class="sub" id="songHint">부를 노래를 고르면 바로 시작해요</p>
+
+    <ol class="steps">
+      <li>제목 쓰고 <b>유튜브</b> 눌러 영상 찾기</li>
+      <li>영상에서 <b>공유 → 링크 복사</b></li>
+      <li>여기 돌아와 링크 붙여넣고 <b>이 링크로 부르기</b></li>
+    </ol>
 
     <div class="label">노래 제목으로 찾기</div>
     <div class="row">
